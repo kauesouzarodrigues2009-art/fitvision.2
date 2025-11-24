@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FitVision — Plataforma Inteligente de Treinos</title>
+  <meta name="description" content="FitVision — análise de treino por IA, correção de postura, planilhas e dashboard de evolução." />
+  <style>
+    :root{
+      --bg:#0b0f14; /* quase preto */
+      --card:#0f1720;
+      --muted:#97a0ac;
+      --accent1:#00f0ff; /* neon azul-ciano */
+      --accent2:#39ff7a; /* neon verde */
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius:16px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,var(--bg) 0%, #061219 100%);
+      color:#e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.4;
+    }
+    a{color:var(--accent1);text-decoration:none}
+    header{
+      position:sticky;top:0;backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(8,12,16,0.6), rgba(8,12,16,0.3));
+      border-bottom:1px solid rgba(255,255,255,0.03);
+      z-index:50;
+    }
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    .nav{
+      display:flex;align-items:center;gap:18px;justify-content:space-between
+    }
+    .brand{display:flex;align-items:center;gap:12px;font-weight:700}
+    .logo{width:42px;height:42px;border-radius:10px;background: linear-gradient(135deg,var(--accent1),var(--accent2));display:grid;place-items:center;color:#031216;font-weight:800}
+    nav ul{display:flex;gap:14px;align-items:center;margin:0;padding:0;list-style:none}
+    nav button{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+
+    /* Hero */
+    .hero{padding:56px 0;display:grid;grid-template-columns: 1fr 420px;gap:28px;align-items:center}
+    .hero h1{font-size:32px;margin:0 0 12px}
+    .hero p{color:var(--muted);margin:0 0 18px}
+    .cta{display:flex;gap:12px}
+    .btn{padding:12px 16px;border-radius:12px;border:0;cursor:pointer;font-weight:600}
+    .btn-primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#031216}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+    .preview-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,0.03)}
+    .preview-card h3{margin:0 0 8px;font-size:14px}
+    .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+    .stat{background:var(--glass);padding:10px;border-radius:10px;font-size:13px}
+
+    /* Features */
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:32px 0}
+    .card{background:var(--card);padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.03)}
+    .card h4{margin:0 0 8px}
+    .muted{color:var(--muted);font-size:14px}
+
+    /* Upload area */
+    .upload{display:flex;gap:14px;align-items:center}
+    .u-box{flex:1;padding:14px;border-radius:12px;background:var(--glass-2);border:1px dashed rgba(255,255,255,0.04);text-align:center}
+    input[type=file]{display:none}
+
+    /* Dashboard mock */
+    .dashboard{margin-top:18px;display:grid;grid-template-columns:1fr 320px;gap:16px}
+    .chart{height:180px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);display:flex;align-items:center;justify-content:center}
+    .mini-list{display:flex;flex-direction:column;gap:10px}
+    .mini-item{background:var(--glass);padding:10px;border-radius:10px}
+
+    /* Responsive */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;}
+      .features{grid-template-columns:repeat(2,1fr)}
+      .dashboard{grid-template-columns:1fr}
+      nav ul{display:none}
+    }
+    @media (max-width:520px){
+      .features{grid-template-columns:1fr}
+    }
+
+    footer{margin-top:36px;padding:28px 0;color:var(--muted);font-size:13px}
+
+    /* little neon accents */
+    .accent-line{height:2px;background:linear-gradient(90deg,var(--accent1),var(--accent2));border-radius:2px;margin:12px 0}
+
+    /* small helpers */
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03);font-size:13px}
+    .kbd{padding:4px 8px;border-radius:6px;background:#061219;border:1px solid rgba(255,255,255,0.03);font-weight:600}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">FV</div>
+        <div>
+          <div style="font-size:15px">FitVision</div>
+          <div style="font-size:12px;color:var(--muted)">Treino inteligente • Análise por IA</div>
+        </div>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#features">Funcionalidades</a></li>
+          <li><a href="#dashboard">Dashboard</a></li>
+          <li><a href="#upload">Envio</a></li>
+          <li><a href="#pricing">Planos</a></li>
+        </ul>
+      </nav>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="pill">Entrar</button>
+        <button class="btn btn-primary">Cadastre-se</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>FitVision — seu personal trainer em pocket-size</h1>
+        <p>Plataforma para academias e praticantes que querem treinar com segurança e eficiência. Envie vídeos, receba correções de postura por IA, gere treinos personalizados e acompanhe sua evolução em um dashboard visual.</p>
+        <div class="cta">
+          <button class="btn btn-primary" onclick="scrollToSection('#upload')">Começar agora</button>
+          <button class="btn btn-ghost" onclick="scrollToSection('#features')">Ver funcionalidades</button>
+        </div>
+
+        <div class="accent-line"></div>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <div class="pill">Análise de vídeo</div>
+          <div class="pill">Correção automática</div>
+          <div class="pill">Dashboard de evolução</div>
+        </div>
+      </div>
+
+      <aside class="preview-card">
+        <h3>Painel rápido</h3>
+        <div class="stat-grid">
+          <div class="stat">
+            <div style="font-size:13px;color:var(--muted)">Execução média</div>
+            <div style="font-size:18px;font-weight:700">78/100</div>
+          </div>
+          <div class="stat">
+            <div style="font-size:13px;color:var(--muted)">Treinos este mês</div>
+            <div style="font-size:18px;font-weight:700">14</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <h4 style="margin:0 0 6px">Último relatório</h4>
+          <div class="muted">"Joelho desalinhado — ajuste o posicionamento e amplie a fase concêntrica."</div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="features">
+      <h2 style="margin:0 0 6px">Principais funcionalidades</h2>
+      <p class="muted">Tecnologia + treino + análise — tudo em um só lugar.</p>
+      <div class="features">
+        <div class="card">
+          <h4>1. Cadastro & Perfil</h4>
+          <div class="muted">Nome, idade, experiência, objetivo, medidas e foto para evolução.</div>
+        </div>
+        <div class="card">
+          <h4>2. Criador de treinos</h4>
+          <div class="muted">Monte séries, repetições, salve treinos e gere planos automaticamente com IA.</div>
+        </div>
+        <div class="card">
+          <h4>3. Correção por IA</h4>
+          <div class="muted">Envie vídeos. A IA avalia postura, amplitude, estabilidade e riscos de lesão.</div>
+        </div>
+        <div class="card">
+          <h4>4. Avaliação de shape</h4>
+          <div class="muted">Envie fotos frontais, laterais e traseiras para análise de simetria e evolução.</div>
+        </div>
+        <div class="card">
+          <h4>5. Dashboard</h4>
+          <div class="muted">Gráficos de carga, execução, notas e timeline visual do shape.</div>
+        </div>
+        <div class="card">
+          <h4>6. Recursos para personal</h4>
+          <div class="muted">Crie treinos para alunos, monitore erros e acompanhe evolução remota.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="upload">
+      <h2>Envio de vídeo / foto</h2>
+      <p class="muted">Faça upload do seu treino para receber um relatório automático.</p>
+
+      <div class="upload">
+        <label class="u-box" for="fileInput">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" style="opacity:0.9"><path d="M12 3v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 7l4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div style="margin-top:6px;color:var(--muted)">Clique para selecionar ou arraste o vídeo</div>
+          <div style="margin-top:8px;font-size:12px;color:var(--muted)">MP4, MOV — até 200MB</div>
+        </label>
+        <input id="fileInput" type="file" accept="video/*,image/*">
+        <div style="width:180px">
+          <div class="card">
+            <h4 style="margin:0 0 6px">Guia rápido</h4>
+            <div class="muted">Posicione a câmera em ângulo lateral para avaliar execução. Use roupa justa para melhor análise.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <button class="btn btn-primary" id="sendBtn">Enviar para análise</button>
+        <div id="status" class="muted">Nenhum arquivo selecionado</div>
+      </div>
+    </section>
+
+    <section id="dashboard">
+      <h2>Dashboard de evolução (mock)</h2>
+      <p class="muted">Painel para acompanhar progresso de cargas, execução e shape.</p>
+
+      <div class="dashboard">
+        <div>
+          <div class="card chart" id="chart1">
+            <!-- gráfico simples feito com SVG -->
+            <svg viewBox="0 0 200 100" preserveAspectRatio="none" width="100%" height="100%">
+              <polyline points="0,80 30,60 60,55 90,40 120,35 150,25 180,20 200,18" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="g" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0%" stop-color="var(--accent1)"/>
+                  <stop offset="100%" stop-color="var(--accent2)"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:12px">
+            <div class="card" style="flex:1">
+              <h4 style="margin:0 0 6px">Nota média</h4>
+              <div style="font-size:20px;font-weight:700">76 / 100</div>
+              <div class="muted" style="margin-top:6px">Média das últimas 8 execuções</div>
+            </div>
+            <div class="card" style="width:160px">
+              <h4 style="margin:0 0 6px">Treinos / mês</h4>
+              <div style="font-size:20px;font-weight:700">12</div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="mini-list">
+            <div class="mini-item">
+              <div style="font-weight:700">Correções recentes</div>
+              <div class="muted" style="font-size:13px;margin-top:6px">"Coluna curvada" • "Amplitude reduzida"</div>
+            </div>
+            <div class="mini-item">
+              <div style="font-weight:700">Última avaliação de shape</div>
+              <div class="muted" style="font-size:13px;margin-top:6px">Simetria: 68% • Definição: média</div>
+            </div>
+            <div class="mini-item">
+              <div style="font-weight:700">Meta atual</div>
+              <div class="muted" style="font-size:13px;margin-top:6px">Aumentar força no agachamento em 10% (próx. 6 semanas)</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="pricing" style="margin-top:22px">
+      <h2>Planos</h2>
+      <p class="muted">Modelos para usuário e academias.</p>
+      <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+        <div class="card" style="flex:1;min-width:220px">
+          <h4>Grátis</h4>
+          <div class="muted">Funções básicas: perfil, criação manual de treino e uploads limitados.</div>
+        </div>
+        <div class="card" style="flex:1;min-width:220px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid rgba(0,240,255,0.12)">
+          <h4>Pro</h4>
+          <div class="muted">Análises por vídeo ilimitadas, dashboards avançados e geração de treinos por IA.</div>
+        </div>
+        <div class="card" style="flex:1;min-width:220px">
+          <h4>Academia / Personal</h4>
+          <div class="muted">Contas multiusuário, gestão de alunos e controles administrativos.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
+        <div style="max-width:640px">
+          <div style="font-weight:700">FitVision</div>
+          <div class="muted">Tecnologia para treinar com mais segurança e eficiência.</div>
+        </div>
+        <div class="muted">© FitVision — 2025</div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    function scrollToSection(sel){
+      const el = document.querySelector(sel);
+      if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+
+    const fileInput = document.getElementById('fileInput');
+    const status = document.getElementById('status');
+    const sendBtn = document.getElementById('sendBtn');
+    let selectedFile = null;
+
+    fileInput.addEventListener('change', e=>{
+      selectedFile = e.target.files[0];
+      status.textContent = selectedFile ? selectedFile.name + ' • ' + Math.round(selectedFile.size/1024/1024) + 'MB' : 'Nenhum arquivo selecionado';
+    });
+
+    document.querySelector('.u-box').addEventListener('click', ()=> fileInput.click());
+
+    sendBtn.addEventListener('click', ()=>{
+      if(!selectedFile){
+        status.textContent = 'Selecione um arquivo antes de enviar.';
+        return;
+      }
+      // Simulação de envio — aqui seu backend receberia o arquivo
+      sendBtn.textContent = 'Enviando...';
+      sendBtn.disabled = true;
+      setTimeout(()=>{
+        sendBtn.textContent = 'Enviar para análise';
+        sendBtn.disabled = false;
+        status.textContent = 'Arquivo enviado. Relatório gerado: execução 74/100 — ajustes: mais amplitude.';
+        // atualiza painel mock
+        document.querySelector('#chart1 polyline').setAttribute('points','0,80 30,62 60,50 90,38 120,28 150,22 180,18 200,16');
+      },1500);
+    });
+
+  </script>
+</body>
+</html>
